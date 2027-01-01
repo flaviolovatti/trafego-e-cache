@@ -271,8 +271,8 @@ table.cfg td.param code { overflow-wrap: normal; }
   com folga para picos (ocupação de 60%): 13 conexões
   HikariCP (referência conhecida): núcleos × 2 + discos = 8 × 2 + 1 = 17 conexões
   pool 13 medido: p99 5,26 ms, espera p99 1,90 ms, 0 timeouts</pre>
-      <p class="hint">O pool é dimensionado pelo banco (quantos núcleos e discos ele tem), não pelo número de threads da aplicação. A mesma Lei de Little aparece em <a href="https://flaviolovatti.github.io/system-design-learning/resilience/32-backpressure-load-shedding.html">Backpressure e load shedding (system-design-learning, 32)</a>.</p>
-      <p class="hint">Com virtual threads, a aplicação deixa de ter teto de threads: milhares de requisições chegam ao pool ao mesmo tempo, e ele vira o único limite na frente do banco. Duas mil virtual threads disputando vinte vagas, num semáforo, estão em <a href="https://flaviolovatti.github.io/modern-java-learning/concorrencia/01-virtual-threads.html">Virtual threads a fundo (modern-java-learning, 01)</a>.</p>
+      <p class="hint">O pool é dimensionado pelo banco (quantos núcleos e discos ele tem), não pelo número de threads da aplicação. A mesma Lei de Little aparece em <a href="https://flaviolovatti.github.io/resiliencia/nivel-3/09-backpressure-load-shedding.html">Backpressure e load shedding (resiliencia, 09)</a>.</p>
+      <p class="hint">Com virtual threads, a aplicação deixa de ter teto de threads: milhares de requisições chegam ao pool ao mesmo tempo, e ele vira o único limite na frente do banco. Duas mil virtual threads disputando vinte vagas, num semáforo, estão em <a href="https://flaviolovatti.github.io/concorrencia-e-desempenho/nivel-2/04-virtual-threads.html">Virtual threads a fundo (concorrencia-e-desempenho, 04)</a>.</p>
     </div>
   </div>
 </section>
@@ -457,7 +457,7 @@ table.cfg td.param code { overflow-wrap: normal; }
     <div class="case"><span class="who">Vitess · ProxySQL</span><h3>O mesmo problema no MySQL</h3>
       <p><b>Problema:</b> frotas grandes de aplicação contra MySQL sofrem com o número de conexões e com conexões de vida longa.</p>
       <p><b>Escolha:</b> o Vitess coloca um proxy (vtgate e vttablet) que mantém pools pequenos por shard; o ProxySQL faz multiplexação de conexões e roteamento de leitura e escrita na frente do MySQL.</p>
-      <p><b>Trade-off:</b> mais uma camada para operar e mais um salto de rede, em troca de o banco ver um número estável de conexões. O sharding em si está em <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/29-sharding.html">Sharding e resharding (system-design-learning, 29)</a>.</p></div>
+      <p><b>Trade-off:</b> mais uma camada para operar e mais um salto de rede, em troca de o banco ver um número estável de conexões. O sharding em si está em <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/03-sharding.html">Sharding e resharding (replicacao-e-particionamento, 03)</a>.</p></div>
     <div class="case"><span class="who">HTTP/2, HTTP/3 · gRPC</span><h3>Uma conexão, muitos streams</h3>
       <p><b>Problema:</b> no HTTP/1.1, cada conexão leva uma requisição por vez; navegadores abrem cerca de 6 por origem para paralelizar.</p>
       <p><b>Escolha:</b> o HTTP/2 multiplexa streams numa conexão TCP, e o gRPC usa um canal (poucas conexões) para muitas chamadas simultâneas. O HTTP/3 roda sobre QUIC, em UDP, com perda tratada por stream.</p>
@@ -468,7 +468,7 @@ table.cfg td.param code { overflow-wrap: normal; }
 <section aria-labelledby="cfg-h">
   <span class="eyebrow">Ferramentas</span>
   <h2 id="cfg-h">Tecnologias e configurações que importam</h2>
-  <p>Os parâmetros abaixo mudam diretamente o comportamento estudado nesta página. Os valores padrão estão indicados só onde são estáveis e bem documentados; versões mudam, então confira a documentação da versão que você usa. Limites de bulkhead do HikariCP e do Tomcat estão em <a href="https://flaviolovatti.github.io/system-design-learning/resilience/07-bulkhead.html">Bulkhead (system-design-learning, 07)</a>; limites de streams do HTTP/2 e backlog de conexões, em <a href="https://flaviolovatti.github.io/system-design-learning/resilience/32-backpressure-load-shedding.html">Backpressure e load shedding (system-design-learning, 32)</a>.</p>
+  <p>Os parâmetros abaixo mudam diretamente o comportamento estudado nesta página. Os valores padrão estão indicados só onde são estáveis e bem documentados; versões mudam, então confira a documentação da versão que você usa. Limites de bulkhead do HikariCP e do Tomcat estão em <a href="https://flaviolovatti.github.io/resiliencia/nivel-2/08-bulkhead.html">Bulkhead (resiliencia, 08)</a>; limites de streams do HTTP/2 e backlog de conexões, em <a href="https://flaviolovatti.github.io/resiliencia/nivel-3/09-backpressure-load-shedding.html">Backpressure e load shedding (resiliencia, 09)</a>.</p>
   <p class="hint">No celular, a tabela rola para o lado dentro do quadro.</p>
   <div class="table-wrap"><table class="cfg">
     <thead><tr><th>ferramenta</th><th>parâmetro</th><th>efeito</th><th>padrão</th><th>armadilha comum</th></tr></thead>
@@ -495,7 +495,7 @@ table.cfg td.param code { overflow-wrap: normal; }
   <span class="eyebrow">Operação</span>
   <h2 id="prod-h">Em produção</h2>
   <div class="notes">
-    <div class="note"><h3>Some todos os pools</h3><p>O número que importa é réplicas × pool por réplica × serviços, contra o <code>max_connections</code> do banco. Um autoscaling que dobra as réplicas (<a href="https://flaviolovatti.github.io/system-design-learning/resilience/70-autoscaling.html">Autoscaling (system-design-learning, 70)</a>) dobra as conexões junto.</p></div>
+    <div class="note"><h3>Some todos os pools</h3><p>O número que importa é réplicas × pool por réplica × serviços, contra o <code>max_connections</code> do banco. Um autoscaling que dobra as réplicas (<a href="https://flaviolovatti.github.io/resiliencia/nivel-3/11-autoscaling.html">Autoscaling (resiliencia, 11)</a>) dobra as conexões junto.</p></div>
     <div class="note"><h3>Meça o pool, não só o banco</h3><p>Conexões ativas, ociosas e esperando, e o tempo de espera para pegar uma. Espera subindo com banco folgado é pool pequeno; espera subindo com banco saturado é pool grande demais.</p></div>
     <div class="note"><h3>Timeout de aquisição curto</h3><p>No cenário 5, o timeout de 30 s não salva nenhuma requisição a mais que o de 1 s, só deixa 6.133 esperando ao mesmo tempo em vez de 246. Falhe rápido e alerte.</p></div>
     <div class="note"><h3>Vida da conexão menor que a da rede</h3><p>Descubra o limite de ociosidade de NAT, firewall e balanceador e deixe <code>maxLifetime</code> ou o keepalive abaixo dele. Conexão morta descoberta na hora de usar custa segundos de retransmissão.</p></div>
@@ -563,10 +563,10 @@ table.cfg td.param code { overflow-wrap: normal; }
     <p class="pit"><b>Erro comum:</b> aumentar o timeout de consulta, o que só deixa as requisições penduradas por mais tempo.</p></details>
   <details><summary>"Temos 50 microsserviços no mesmo Postgres. Como você organizaria as conexões?"</summary>
     <p>Somar os pools e comparar com o que o banco aguenta; pools pequenos por réplica com <code>minimumIdle</code> baixo; um pooler compartilhado em modo transação, revisando o uso de estado de sessão; e alertas na idade da espera do pool. A longo prazo, separar os bancos por serviço.</p>
-    <p class="fu"><b>Follow-up:</b> "Um serviço guloso pode esgotar o pooler?" Pode; limite por usuário ou por banco no pooler funciona como bulkhead (<a href="https://flaviolovatti.github.io/system-design-learning/resilience/07-bulkhead.html">Bulkhead (system-design-learning, 07)</a>).</p>
+    <p class="fu"><b>Follow-up:</b> "Um serviço guloso pode esgotar o pooler?" Pode; limite por usuário ou por banco no pooler funciona como bulkhead (<a href="https://flaviolovatti.github.io/resiliencia/nivel-2/08-bulkhead.html">Bulkhead (resiliencia, 08)</a>).</p>
     <p class="pit"><b>Erro comum:</b> dar a cada serviço o pool padrão e só descobrir o total quando o banco recusa conexões.</p></details>
   <details><summary>"Como testar a configuração do pool antes de produção?"</summary>
-    <p>Teste de carga com taxa fixa (não em laço fechado, ver o <a href="https://flaviolovatti.github.io/system-design-learning/traffic/53-tail-latency.html">Latência de cauda em escala (system-design-learning, 53)</a>) variando o tamanho do pool, como no cenário 2; teste com a rede cortando conexões ociosas; e teste de vazamento com o detector ligado.</p>
+    <p>Teste de carga com taxa fixa (não em laço fechado, ver o <a href="https://flaviolovatti.github.io/concorrencia-e-desempenho/nivel-3/07-tail-latency.html">Latência de cauda em escala (concorrencia-e-desempenho, 07)</a>) variando o tamanho do pool, como no cenário 2; teste com a rede cortando conexões ociosas; e teste de vazamento com o detector ligado.</p>
     <p class="fu"><b>Follow-up:</b> "O que você grava do teste?" Vazão, p99, espera p99, timeouts e CPU do banco por tamanho de pool: a tabela do cenário 2.</p>
     <p class="pit"><b>Erro comum:</b> testar com uma réplica só e esquecer que em produção são dezenas de pools contra o mesmo banco.</p></details>
 </section>

@@ -367,7 +367,7 @@ table.cfg td.param code { overflow-wrap: normal; }
 
 <section aria-labelledby="rep-h">
   <h2 id="rep-h">Quando o miss lê de uma réplica</h2>
-  <p>Mesma carga, mas o miss lê de uma réplica que está 200 ms atrás do primário (veja a <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/27-leader-follower-replication.html">Replicação líder-seguidor (system-design-learning, 27)</a>), e as escritas são 5/s espalhadas entre as chaves. Logo depois do delete, a réplica ainda não tem a escrita: o próximo miss pega o valor antigo e o grava no cache, onde ele fica até o TTL.</p>
+  <p>Mesma carga, mas o miss lê de uma réplica que está 200 ms atrás do primário (veja a <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-2/04-leader-follower-replication.html">Replicação líder-seguidor (replicacao-e-particionamento, 04)</a>), e as escritas são 5/s espalhadas entre as chaves. Logo depois do delete, a réplica ainda não tem a escrita: o próximo miss pega o valor antigo e o grava no cache, onde ele fica até o TTL.</p>
   <figure>
     <div class="chart-wrap" id="chart-rep">
       <svg viewBox="0 0 640 220" role="img" aria-labelledby="chart-rep-t">
@@ -418,7 +418,7 @@ table.cfg td.param code { overflow-wrap: normal; }
 
 <section aria-labelledby="crash-h">
   <h2 id="crash-h">O processo cai entre o commit e o delete</h2>
-  <p>A aplicação grava no banco e cai antes de apagar a chave em 1% das escritas. Nenhum mecanismo no cache sabe que houve uma escrita. A alternativa é o CDC (<a href="https://flaviolovatti.github.io/system-design-learning/dataprocessing/38-change-data-capture.html">Change data capture (CDC) (system-design-learning, 38)</a>): um consumidor lê o log de commits do banco e apaga a chave. Nada se perde, porque o log é a fonte, mas a invalidação chega com o atraso do conector.</p>
+  <p>A aplicação grava no banco e cai antes de apagar a chave em 1% das escritas. Nenhum mecanismo no cache sabe que houve uma escrita. A alternativa é o CDC (<a href="https://flaviolovatti.github.io/processamento-de-dados/nivel-3/05-change-data-capture.html">Change data capture (CDC) (processamento-de-dados, 05)</a>): um consumidor lê o log de commits do banco e apaga a chave. Nada se perde, porque o log é a fonte, mas a invalidação chega com o atraso do conector.</p>
   <div class="table-wrap">
     <table class="num">
       <thead><tr><th>quem invalida</th><th>invalidações perdidas</th><th>leituras velhas</th><th>episódios &gt; 1 s</th><th>pior episódio</th></tr></thead>
@@ -479,7 +479,7 @@ table.cfg td.param code { overflow-wrap: normal; }
 
 <section aria-labelledby="ryw-h">
   <h2 id="ryw-h">Leia a sua escrita</h2>
-  <p>O usuário salva o perfil e recarrega a página 1 ms depois da confirmação. A chave já estava no cache. Se a escrita confirma no commit e o delete vai por uma fila (~50 ms), o próprio autor vê o valor antigo (a garantia read-your-writes (<a href="https://flaviolovatti.github.io/system-design-learning/partitioning/54-consistency-models.html">Modelos de consistência na prática (system-design-learning, 54)</a>)).</p>
+  <p>O usuário salva o perfil e recarrega a página 1 ms depois da confirmação. A chave já estava no cache. Se a escrita confirma no commit e o delete vai por uma fila (~50 ms), o próprio autor vê o valor antigo (a garantia read-your-writes (<a href="https://flaviolovatti.github.io/consenso-e-coordenacao/nivel-1/02-consistency-models.html">Modelos de consistência na prática (consenso-e-coordenacao, 02)</a>)).</p>
   <div class="table-wrap">
     <table class="num">
       <thead><tr><th>quando a escrita confirma</th><th>escritas</th><th>autor viu o valor velho</th><th>latência da escrita</th></tr></thead>
@@ -554,7 +554,7 @@ table.cfg td.param code { overflow-wrap: normal; }
       <p><b>Trade-off:</b> a consistência entre tiers e regiões é eventual, como no L1 com pub/sub desta página; e é um sistema feito sob medida, não uma biblioteca.</p></div>
     <div class="case"><span class="who">Debezium · Canal</span><h3>CDC genérico para invalidar</h3>
       <p><b>Problema:</b> reproduzir o mcsqueal sem escrever um leitor de log próprio.</p>
-      <p><b>Escolha:</b> o Debezium lê o WAL do PostgreSQL (decodificação lógica) ou o binlog do MySQL e publica cada mudança num tópico Kafka; o Canal, da Alibaba, faz o mesmo para o binlog do MySQL e é muito usado justamente para invalidar Redis. Um consumidor transforma cada mudança em delete (ver CDC (<a href="https://flaviolovatti.github.io/system-design-learning/dataprocessing/38-change-data-capture.html">Change data capture (CDC) (system-design-learning, 38)</a>)).</p>
+      <p><b>Escolha:</b> o Debezium lê o WAL do PostgreSQL (decodificação lógica) ou o binlog do MySQL e publica cada mudança num tópico Kafka; o Canal, da Alibaba, faz o mesmo para o binlog do MySQL e é muito usado justamente para invalidar Redis. Um consumidor transforma cada mudança em delete (ver CDC (<a href="https://flaviolovatti.github.io/processamento-de-dados/nivel-3/05-change-data-capture.html">Change data capture (CDC) (processamento-de-dados, 05)</a>)).</p>
       <p><b>Por quê:</b> a invalidação passa a ter offset e reprocessamento: se o consumidor cai, volta do ponto onde parou e nenhuma invalidação some.</p>
       <p><b>Trade-off:</b> mais um sistema na rota da consistência. O atraso do conector precisa de alerta, e o slot de replicação parado faz o banco reter log (ver a tabela abaixo).</p></div>
     <div class="case"><span class="who">CDN · Fastly, Varnish, Cloudflare</span><h3>Invalidar por etiqueta, não por URL</h3>
@@ -602,7 +602,7 @@ table.cfg td.param code { overflow-wrap: normal; }
   <div class="notes">
     <div class="note"><h3>Meça a idade do que o cache devolve</h3><p>Hit rate não diz nada sobre consistência. Amostre uma fração das leituras com hit, leia também do banco e registre a diferença de versão e há quanto tempo ela existe. É a "leitura velha" das tabelas desta página, só que em produção.</p></div>
     <div class="note"><h3>Delete duplo com atraso</h3><p>Comum em times que leem de réplicas MySQL: apaga, espera mais que o atraso típico da réplica e apaga de novo, muitas vezes por uma fila com entrega atrasada. Na tabela da réplica, 117.046 leituras velhas viram 2.187.</p></div>
-    <div class="note"><h3>Versão na linha</h3><p>Uma coluna <code>version</code> ou o LSN do commit acompanha o valor. O cache só aceita versões maiores. É o mesmo princípio dos relógios lógicos (<a href="https://flaviolovatti.github.io/system-design-learning/partitioning/28-logical-clocks.html">Relógios lógicos: Lamport, vector e HLC (system-design-learning, 28)</a>): ordenar pelo dado, não pela hora de chegada.</p></div>
+    <div class="note"><h3>Versão na linha</h3><p>Uma coluna <code>version</code> ou o LSN do commit acompanha o valor. O cache só aceita versões maiores. É o mesmo princípio dos relógios lógicos (<a href="https://flaviolovatti.github.io/consenso-e-coordenacao/nivel-1/01-logical-clocks.html">Relógios lógicos: Lamport, vector e HLC (consenso-e-coordenacao, 01)</a>): ordenar pelo dado, não pela hora de chegada.</p></div>
     <div class="note"><h3>Alerte o atraso do invalidador</h3><p>Com CDC, o atraso do conector é a janela de leitura velha: 20 ms dão 889 leituras velhas, 500 ms dão 34.407. Monitore o atraso do consumidor e o WAL retido pelo slot, não só se o processo está de pé.</p></div>
     <div class="note"><h3>TTL com jitter</h3><p>Um TTL aleatório em uma faixa (por exemplo, 50 a 70 s) evita que milhares de chaves expirem juntas. Ele é sempre a última linha de defesa: toda chave deve ter TTL, mesmo com invalidação por evento.</p></div>
     <div class="note"><h3>Botão de emergência</h3><p>Tenha um jeito testado de invalidar um prefixo ou uma etiqueta inteira (ou de trocar o prefixo de versão das chaves) quando um bug grava valores errados. Teste antes com o banco aguentando o miss em massa.</p></div>

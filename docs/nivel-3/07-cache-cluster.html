@@ -392,8 +392,8 @@ table.cfg td.param code { overflow-wrap: normal; }
     </table>
   </div>
   <div class="notes">
-    <div class="note"><h3>O hash não salva da popularidade</h3><p>Os slots dividem as chaves com perfeição (1,000), e ainda assim o nó mais cheio recebe 1,46× a média: as chaves do topo do Zipf caem onde caem. Um anel sem vnodes é pior nos dois casos, porque um nó chega a ter o dobro das chaves (veja o <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/04-consistent-hashing.html">Consistent hashing (system-design-learning, 04)</a>).</p></div>
-    <div class="note"><h3>Slots são uma tabela</h3><p>No Redis Cluster, <code>slot = crc16(chave) % 16384</code>, e cada nó é dono de faixas de slots. Mudar de dono é mover slots, não refazer o hash. O cliente guarda a tabela e, se errar, recebe <code>MOVED</code> com o dono certo. É o mesmo particionamento do sharding (<a href="https://flaviolovatti.github.io/system-design-learning/partitioning/29-sharding.html">Sharding e resharding (system-design-learning, 29)</a>), aplicado ao cache.</p></div>
+    <div class="note"><h3>O hash não salva da popularidade</h3><p>Os slots dividem as chaves com perfeição (1,000), e ainda assim o nó mais cheio recebe 1,46× a média: as chaves do topo do Zipf caem onde caem. Um anel sem vnodes é pior nos dois casos, porque um nó chega a ter o dobro das chaves (veja o <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html">Consistent hashing (replicacao-e-particionamento, 01)</a>).</p></div>
+    <div class="note"><h3>Slots são uma tabela</h3><p>No Redis Cluster, <code>slot = crc16(chave) % 16384</code>, e cada nó é dono de faixas de slots. Mudar de dono é mover slots, não refazer o hash. O cliente guarda a tabela e, se errar, recebe <code>MOVED</code> com o dono certo. É o mesmo particionamento do sharding (<a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/03-sharding.html">Sharding e resharding (replicacao-e-particionamento, 03)</a>), aplicado ao cache.</p></div>
     <div class="note"><h3>Hash tag</h3><p>Só o trecho entre chaves entra no hash: <code>{user:1000}:perfil</code> e <code>{user:1000}:pedidos</code> caem no slot 1649, o mesmo de <code>user:1000</code>. É o que permite <code>MGET</code> e transações com várias chaves num cluster.</p></div>
   </div>
 </section>
@@ -435,7 +435,7 @@ table.cfg td.param code { overflow-wrap: normal; }
         <text x="560" y="206" class="t-small">no máximo 1 busca/s por cliente</text>
       </svg>
     </div>
-    <figcaption>As duas defesas só valem para as chaves marcadas como quentes. Cada cliente conta os pedidos num Count-Min (o mesmo de <a href="https://flaviolovatti.github.io/system-design-learning/storage/23-hyperloglog-count-min.html">HyperLogLog e Count-Min Sketch (system-design-learning, 23)</a>) e marca a chave que passa de 1% da janela de 1 s e de 20 pedidos.</figcaption>
+    <figcaption>As duas defesas só valem para as chaves marcadas como quentes. Cada cliente conta os pedidos num Count-Min (o mesmo de <a href="https://flaviolovatti.github.io/armazenamento/nivel-3/09-hyperloglog-count-min.html">HyperLogLog e Count-Min Sketch (armazenamento, 09)</a>) e marca a chave que passa de 1% da janela de 1 s e de 20 pedidos.</figcaption>
   </figure>
   <figure>
     <div class="chart-wrap" id="chart-hot">
@@ -498,7 +498,7 @@ table.cfg td.param code { overflow-wrap: normal; }
     </table>
   </div>
   <div class="notes">
-    <div class="note"><h3>Mod N é inviável</h3><p>Com <code>hash % N</code>, 89% das chaves mudam de dono e o cluster age como se tivesse reiniciado: 112 mil erros. Com anel ou slots, só cerca de 1/9 das chaves muda (veja o <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/04-consistent-hashing.html">Consistent hashing (system-design-learning, 04)</a> e o <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/71-rendezvous-jump-hash.html">Rendezvous hashing e jump hash (system-design-learning, 71)</a>).</p></div>
+    <div class="note"><h3>Mod N é inviável</h3><p>Com <code>hash % N</code>, 89% das chaves mudam de dono e o cluster age como se tivesse reiniciado: 112 mil erros. Com anel ou slots, só cerca de 1/9 das chaves muda (veja o <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html">Consistent hashing (replicacao-e-particionamento, 01)</a> e o <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/02-rendezvous-jump-hash.html">Rendezvous hashing e jump hash (replicacao-e-particionamento, 02)</a>).</p></div>
     <div class="note"><h3>Mover a entrada junto</h3><p>O Redis Cluster move os slots com os dados (<code>MIGRATE</code>), e o nó novo já entra quente. No memcached, com ketama, o nó novo entra frio. O custo aqui é pequeno (+10 mil consultas em 10 s) porque só 7% do tráfego mudou de dono.</p></div>
     <div class="note"><h3>Cópias órfãs</h3><p>No anel, as chaves que mudaram de dono continuam no nó antigo até serem expulsas. Se o nó novo sair logo depois, elas voltam a ser lidas de lá, possivelmente com valor velho. Um TTL curto limita esse risco.</p></div>
   </div>
@@ -664,7 +664,7 @@ table.cfg td.param code { overflow-wrap: normal; }
 }</code></pre>
     </div>
   </div>
-  <p class="hint">Simplificado do arquivo real. O vetor <code>owner</code> é calculado uma vez por roteamento (<code>Routing.java</code>: CRC16 do Redis, anel do <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/04-consistent-hashing.html">Consistent hashing (system-design-learning, 04)</a> ou MD5 % N), e a simulação não refaz o hash a cada pedido.</p>
+  <p class="hint">Simplificado do arquivo real. O vetor <code>owner</code> é calculado uma vez por roteamento (<code>Routing.java</code>: CRC16 do Redis, anel do <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html">Consistent hashing (replicacao-e-particionamento, 01)</a> ou MD5 % N), e a simulação não refaz o hash a cada pedido.</p>
 </section>
 
 <section aria-labelledby="mkt-h">

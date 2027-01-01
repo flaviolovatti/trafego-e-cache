@@ -17,7 +17,7 @@ Estude na ordem: cada nível usa o que o anterior construiu. O [índice](https:/
 2. **Cachear**: guardar uma cópia perto de quem lê: decidir quem sai, quem merece entrar e como a cópia não fica velha demais.
 3. **Cache em escala**: um nó de cache não basta: espalhar as chaves por um cluster e pôr cópias perto dos usuários no mundo todo.
 
-Antes deste caderno, ajuda o [consistent hashing](https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html), a forma de dividir chaves que o cluster de cache usa. Depois dele, vêm o [circuit breaker](https://flaviolovatti.github.io/system-design-learning/resilience/06-circuit-breaker.html) e o [backpressure](https://flaviolovatti.github.io/system-design-learning/resilience/32-backpressure-load-shedding.html), para quando o outro lado está lento ou cheio, e a [latência de cauda](https://flaviolovatti.github.io/system-design-learning/traffic/53-tail-latency.html), que manda quando uma requisição toca muitos servidores.
+Antes deste caderno, ajuda o [consistent hashing](https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html), a forma de dividir chaves que o cluster de cache usa. Depois dele, vêm o [circuit breaker](https://flaviolovatti.github.io/resiliencia/nivel-2/07-circuit-breaker.html) e o [backpressure](https://flaviolovatti.github.io/resiliencia/nivel-3/09-backpressure-load-shedding.html), para quando o outro lado está lento ou cheio, e a [latência de cauda](https://flaviolovatti.github.io/concorrencia-e-desempenho/nivel-3/07-tail-latency.html), que manda quando uma requisição toca muitos servidores.
 
 ## Como rodar
 

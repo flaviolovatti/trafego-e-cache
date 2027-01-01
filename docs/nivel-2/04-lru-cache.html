@@ -631,7 +631,7 @@ code, pre { font-variant-ligatures: none; }
     <div class="notes" style="grid-template-columns:minmax(0,1fr)">
       <div class="note"><h3>Refresh-ahead</h3><p>Renovar a chave em segundo plano um pouco antes de ela expirar. Quem lê nunca vê o miss.</p></div>
       <div class="note"><h3>Stale-while-revalidate</h3><p>Servir o valor velho por alguns segundos enquanto uma única requisição busca o novo. O HTTP tem isso no header <code>Cache-Control</code>.</p></div>
-      <div class="note"><h3>TTL com jitter</h3><p>Milhares de chaves gravadas juntas (depois de um deploy, por exemplo) com o mesmo TTL expiram juntas. Somar um valor aleatório ao TTL espalha a expiração, a mesma ideia do jitter no retry (<a href="https://flaviolovatti.github.io/system-design-learning/resilience/08-retry-backoff.html">Retry com backoff (system-design-learning, 08)</a>).</p></div>
+      <div class="note"><h3>TTL com jitter</h3><p>Milhares de chaves gravadas juntas (depois de um deploy, por exemplo) com o mesmo TTL expiram juntas. Somar um valor aleatório ao TTL espalha a expiração, a mesma ideia do jitter no retry (<a href="https://flaviolovatti.github.io/resiliencia/nivel-2/05-retry-backoff.html">Retry com backoff (resiliencia, 05)</a>).</p></div>
     </div>
   </div>
 </section>
@@ -717,7 +717,7 @@ code, pre { font-variant-ligatures: none; }
 <span class="hl"><span class="k">maxmemory-policy</span> allkeys-lru      <span class="c"># ou allkeys-lfu (Redis 4+)</span></span>
 <span class="k">maxmemory-samples</span> 5                <span class="c"># LRU aproximado: sorteia 5,</span>
                                    <span class="c"># despeja o mais antigo deles</span></pre>
-      <p class="hint">O Redis não mantém uma lista encadeada com todas as chaves: isso custaria memória em cada uma. Ele sorteia algumas e despeja a menos recente entre elas. Com 10 amostras, o resultado fica muito perto do LRU exato. Para chaves quentes num cluster, combine com um cache local pequeno na aplicação, como discutido em <a href="https://flaviolovatti.github.io/system-design-learning/partitioning/04-consistent-hashing.html">Consistent hashing (system-design-learning, 04)</a>.</p>
+      <p class="hint">O Redis não mantém uma lista encadeada com todas as chaves: isso custaria memória em cada uma. Ele sorteia algumas e despeja a menos recente entre elas. Com 10 amostras, o resultado fica muito perto do LRU exato. Para chaves quentes num cluster, combine com um cache local pequeno na aplicação, como discutido em <a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html">Consistent hashing (replicacao-e-particionamento, 01)</a>.</p>
     </div>
   </div>
   <div class="notes prod-notes">
@@ -767,7 +767,7 @@ code, pre { font-variant-ligatures: none; }
     <p class="pit"><b>Erro comum:</b> pôr o mesmo TTL em todas as chaves carregadas juntas num warmup: elas vencem juntas e criam um stampede em massa.</p>
   </details>
   <details><summary>E chaves que não existem (cache penetration)?</summary>
-    <p>Se alguém pede milhares de IDs que não existem, todo pedido é miss e vai ao banco, que também não acha nada. Defesas: guardar o "não existe" no cache com TTL curto (cache negativo), ou um filtro de Bloom com as chaves válidas na frente do cache (<a href="https://flaviolovatti.github.io/system-design-learning/storage/17-bloom-filter.html">Bloom filter (system-design-learning, 17)</a>).</p>
+    <p>Se alguém pede milhares de IDs que não existem, todo pedido é miss e vai ao banco, que também não acha nada. Defesas: guardar o "não existe" no cache com TTL curto (cache negativo), ou um filtro de Bloom com as chaves válidas na frente do cache (<a href="https://flaviolovatti.github.io/armazenamento/nivel-3/07-bloom-filter.html">Bloom filter (armazenamento, 07)</a>).</p>
     <p class="fu"><b>Follow-up:</b> "e se os IDs inexistentes forem aleatórios, um diferente por pedido?" O cache negativo não ajuda, porque nenhum se repete; aí o filtro de Bloom e o rate limiting por cliente são as defesas.</p>
     <p class="pit"><b>Erro comum:</b> TTL longo no cache negativo: quando a chave passa a existir, o cache continua dizendo que não existe.</p>
   </details>
