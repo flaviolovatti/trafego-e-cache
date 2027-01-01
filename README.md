@@ -68,4 +68,4 @@ O código de cada exemplo fica em `src/main/java/trafego/<pacote>`.
 
 ## Origem
 
-Os oito exemplos vieram do [system-design-learning](https://github.com/flaviolovatti/system-design-learning), na reorganização por tema (antes 05, 46, 69, 09, 76, 77, 78 e 45).
+Os oito exemplos vieram do system-design-learning, na reorganização por tema (antes 05, 46, 69, 09, 76, 77, 78 e 45).
