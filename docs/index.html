@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caderno de Tráfego e Cache</title>
+<meta name="description" content="Tráfego e cache em Java puro, em três níveis: encaminhar a requisição, cachear e cache em escala. Cada exemplo tem demo executável e página com simulador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/caderno.css">
+<style>
+.idx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.idx-item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.idx-item:hover { border-color: var(--accent); }
+.idx-item.is-done { border-color: var(--ok); }
+.idx-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 10px; text-decoration: none; color: var(--fg); flex: 1; }
+.idx-card span:last-child { color: var(--muted); font-size: 0.9rem; }
+.done { display: flex; align-items: center; gap: 8px; padding: 8px 16px 12px; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+.done input { accent-color: var(--ok); width: 16px; height: 16px; margin: 0; }
+.is-done .done { color: var(--ok); }
+.level-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.level-count { font: 600 0.8rem var(--font-mono); color: var(--muted); }
+.level.is-done .level-count { color: var(--ok); }
+.goal { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+.progress { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.progress .bar { height: 10px; }
+.progress .bar > i { background: var(--ok); transition: width .3s; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.steps a { font: 500 0.75rem var(--font-mono); color: var(--muted); text-decoration: none; border-top: 3px solid var(--line); padding-top: 6px; }
+.steps a.is-done { color: var(--ok); border-top-color: var(--ok); }
+.ctx { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.ctx > div { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+</style>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:14px">
+  <span class="eyebrow">trafego-e-cache · 8 exemplos em 3 níveis</span>
+  <h1>Caderno de Tráfego e Cache</h1>
+  <p class="lede">O que acontece entre o cliente e o banco: escolher para qual servidor mandar, descobrir quem está vivo, reaproveitar conexões e não ir ao banco à toa, com um cache que decide quem entra, quem sai, quando envelhece e como se espalha pelo mundo. São três níveis em ordem, e cada exemplo tem uma demo executável e uma página com simulador, diagramas, limites e perguntas de entrevista.</p>
+  <p>Este caderno faz parte da <a href="https://flaviolovatti.github.io/">Trilha dos cadernos</a>, que diz por onde começar e onde um continua o outro.</p>
+</header>
+
+<section aria-labelledby="prog-h">
+  <span class="eyebrow">Seu progresso</span>
+  <h2 id="prog-h">Estude na ordem dos níveis</h2>
+  <p class="hint">Cada nível usa o que o anterior construiu. Marque "estudado" em cada exemplo: a marcação fica só neste navegador.</p>
+  <div class="progress">
+    <div class="level-head"><b id="prog-text">0 de 8 exemplos estudados</b><button type="button" id="reset" class="hint">limpar</button></div>
+    <div class="bar" role="progressbar" aria-labelledby="prog-text" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i style="width:0%"></i></div>
+    <div class="steps"><a href="#lv1-h">1 · Encaminhar</a><a href="#lv2-h">2 · Cachear</a><a href="#lv3-h">3 · Em escala</a></div>
+  </div>
+</section>
+
+<section aria-labelledby="ctx-h">
+  <span class="eyebrow">Antes e depois</span>
+  <h2 id="ctx-h">De onde este caderno parte e para onde ele leva</h2>
+  <div class="ctx">
+    <div><b>Antes de começar</b><ul class="plain"><li><a href="https://flaviolovatti.github.io/replicacao-e-particionamento/nivel-1/01-consistent-hashing.html">Consistent hashing (replicacao-e-particionamento, 01)</a>: a forma de dividir chaves que o cluster de cache e o balanceamento por chave usam.</li></ul></div>
+    <div><b>Depois deste caderno</b><ul class="plain"><li><a href="https://flaviolovatti.github.io/system-design-learning/resilience/06-circuit-breaker.html">Circuit breaker (system-design-learning, 06)</a> e <a href="https://flaviolovatti.github.io/system-design-learning/resilience/32-backpressure-load-shedding.html">Backpressure e load shedding (system-design-learning, 32)</a>: o que fazer quando o servidor do outro lado está lento ou cheio.</li><li><a href="https://flaviolovatti.github.io/system-design-learning/traffic/53-tail-latency.html">Latência de cauda em escala (system-design-learning, 53)</a>: por que a cauda da latência manda quando uma requisição toca muitos servidores.</li></ul></div>
+  </div>
+</section>
+
+<section class="level" data-level="1" aria-labelledby="lv1-h">
+  <div class="level-head">
+    <span class="eyebrow">Nível 1 · 3 exemplos</span>
+    <span class="level-count" aria-live="polite"></span>
+  </div>
+  <h2 id="lv1-h">Encaminhar a requisição</h2>
+  <p>Levar cada requisição a um servidor que responda rápido: escolher entre backends, saber quais existem e não pagar uma conexão nova a cada vez.</p>
+  <div class="goal"><b>Ao terminar este nível, você sabe:</b><ul class="plain"><li>comparar round robin, least connections e power of two choices quando um backend fica lento;</li><li>usar health checks sem provocar efeito manada;</li><li>descobrir instâncias que nascem e morrem, drenar no deploy e entender o limite do DNS;</li><li>dimensionar um pool de conexões e reconhecer head-of-line blocking.</li></ul></div>
+  <div class="idx-grid">
+<div class="idx-item" data-n="01"><a class="idx-card" href="nivel-1/01-load-balancer.html"><span class="eyebrow">01</span><strong>Load balancer</strong><span>Round robin, weighted, random, least connections e P2C comparados por latência num simulador de filas. Efeito manada e health check passivo.</span></a><label class="done"><input type="checkbox" data-n="01"> estudado</label></div>
+<div class="idx-item" data-n="02"><a class="idx-card" href="nivel-1/02-service-discovery.html"><span class="eyebrow">02</span><strong>Service discovery e balanceamento global</strong><span>Lista fixa × registro com leases, TTL e health check passivo, DNS e o cache teimoso, desregistrar e drenar no deploy, cliente × servidor, registro CP × AP numa partição e failover entre regiões.</span></a><label class="done"><input type="checkbox" data-n="02"> estudado</label></div>
+<div class="idx-item" data-n="03"><a class="idx-card" href="nivel-1/03-connection-pooling.html"><span class="eyebrow">03</span><strong>Connection pooling e head-of-line blocking</strong><span>Por que reaproveitar conexões, dimensionar o pool pelo banco (Lei de Little e contenção acima dos núcleos), 200 réplicas e o pooler, vazamentos, conexões mortas pelo NAT, head-of-line blocking do HTTP/1.1 ao HTTP/3 e conexões longas que grudam num backend.</span></a><label class="done"><input type="checkbox" data-n="03"> estudado</label></div>
+  </div>
+</section>
+
+<section class="level" data-level="2" aria-labelledby="lv2-h">
+  <div class="level-head">
+    <span class="eyebrow">Nível 2 · 3 exemplos</span>
+    <span class="level-count" aria-live="polite"></span>
+  </div>
+  <h2 id="lv2-h">Cachear</h2>
+  <p>Guardar uma cópia perto de quem lê: decidir quem sai, quem merece entrar e como a cópia não fica velha demais.</p>
+  <div class="goal"><b>Ao terminar este nível, você sabe:</b><ul class="plain"><li>implementar um LRU com HashMap e lista duplamente encadeada;</li><li>usar admissão por frequência (W-TinyLFU) quando metade das chaves nunca volta;</li><li>achar a corrida que deixa o valor velho no cache e escolher a estratégia de invalidação;</li><li>evitar cache stampede com single-flight e TTL com jitter.</li></ul></div>
+  <div class="idx-grid">
+<div class="idx-item" data-n="04"><a class="idx-card" href="nivel-2/04-lru-cache.html"><span class="eyebrow">04</span><strong>Cache LRU</strong><span>HashMap + lista encadeada em O(1); LRU, FIFO, LFU e o ótimo de Belady; cache-aside, write-through e write-behind; invalidação e stampede.</span></a><label class="done"><input type="checkbox" data-n="04"> estudado</label></div>
+<div class="idx-item" data-n="05"><a class="idx-card" href="nivel-2/05-tinylfu.html"><span class="eyebrow">05</span><strong>W-TinyLFU e admissão de cache</strong><span>LRU × LFU × 2Q × W-TinyLFU × Bélády em quatro traços de 1 milhão de acessos: a decisão de admissão passo a passo, scan, popularidade que muda com e sem aging, one-hit wonders e doorkeeper, tamanho da janela, memória do sketch e custo por acesso.</span></a><label class="done"><input type="checkbox" data-n="05"> estudado</label></div>
+<div class="idx-item" data-n="06"><a class="idx-card" href="nivel-2/06-cache-invalidation.html"><span class="eyebrow">06</span><strong>Consistência e invalidação de cache</strong><span>Por quanto tempo o cache mente: a corrida do leitor atrasado, apagar antes × depois × atualizar × delete duplo, lease e set por versão com lápide, réplica atrasada, queda entre commit e delete × CDC, manada na chave quente, L1 com pub/sub e read-your-writes.</span></a><label class="done"><input type="checkbox" data-n="06"> estudado</label></div>
+  </div>
+</section>
+
+<section class="level" data-level="3" aria-labelledby="lv3-h">
+  <div class="level-head">
+    <span class="eyebrow">Nível 3 · 2 exemplos</span>
+    <span class="level-count" aria-live="polite"></span>
+  </div>
+  <h2 id="lv3-h">Cache em escala</h2>
+  <p>Um nó de cache não basta: espalhar as chaves por um cluster e pôr cópias perto dos usuários no mundo todo.</p>
+  <div class="goal"><b>Ao terminar este nível, você sabe:</b><ul class="plain"><li>distribuir chaves entre nós e tratar a chave viral, o nó que morre e o nó que entra;</li><li>saber o que a replicação assíncrona do cache perde no failover;</li><li>usar shield, TTL e chave de cache numa CDN;</li><li>fazer deploy sem misturar versões na borda.</li></ul></div>
+  <div class="idx-grid">
+<div class="idx-item" data-n="07"><a class="idx-card" href="nivel-3/07-cache-cluster.html"><span class="eyebrow">07</span><strong>Cluster de cache distribuído</strong><span>8 nós na frente de um banco: slots × anel × mod N, chave viral com detecção Count-Min, cópias com sufixo × L1, queda de nó com e sem réplica, novo nó com migração, aquecimento frio × cluster antigo × snapshot, TTL com jitter e perdas da replicação assíncrona.</span></a><label class="done"><input type="checkbox" data-n="07"> estudado</label></div>
+<div class="idx-item" data-n="08"><a class="idx-card" href="nivel-3/08-cdn-edge-cache.html"><span class="eyebrow">08</span><strong>CDN e cache na borda</strong><span>Handshake perto do usuário, mais PoPs × menos acerto e o origin shield, TTL × conteúdo velho, stale-while-revalidate e stale-if-error, deploy com URL versionada, thundering herd e chave de cache.</span></a><label class="done"><input type="checkbox" data-n="08"> estudado</label></div>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const KEY = 'trafego-e-cache:estudados';
+  const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return new Set(); } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch (e) {} };
+  let done = load();
+  const total = 8;
+  function render() {
+    document.querySelectorAll('.idx-item').forEach(el => {
+      const on = done.has(el.dataset.n);
+      el.classList.toggle('is-done', on);
+      el.querySelector('input').checked = on;
+    });
+    document.querySelectorAll('.level').forEach(lv => {
+      const items = [...lv.querySelectorAll('.idx-item')];
+      const k = items.filter(el => done.has(el.dataset.n)).length;
+      const complete = k === items.length;
+      lv.classList.toggle('is-done', complete);
+      lv.querySelector('.level-count').textContent = complete ? 'nível concluído' : k + ' de ' + items.length;
+      const step = document.querySelector('.steps a[href="#lv' + lv.dataset.level + '-h"]');
+      if (step) step.classList.toggle('is-done', complete);
+    });
+    const n = [...done].filter(x => document.querySelector('.idx-item[data-n="' + x + '"]')).length;
+    document.getElementById('prog-text').textContent = n + ' de ' + total + ' exemplos estudados';
+    const bar = document.querySelector('.progress .bar');
+    bar.setAttribute('aria-valuenow', n);
+    bar.firstElementChild.style.width = (100 * n / total) + '%';
+  }
+  document.addEventListener('change', ev => {
+    const n = ev.target.dataset && ev.target.dataset.n;
+    if (!n) return;
+    ev.target.checked ? done.add(n) : done.delete(n);
+    save(done); render();
+  });
+  document.getElementById('reset').addEventListener('click', () => { done = new Set(); save(done); render(); });
+  render();
+})();
+</script>
+</body>
+</html>
