@@ -66,6 +66,10 @@ O GitHub Actions (`.github/workflows/check.yml`) roda, a cada push, o `run_all.s
 
 O código de cada exemplo fica em `src/main/java/trafego/<pacote>`.
 
+## Na prática
+
+O [apis-trafego-e-resiliencia-exemplos](https://github.com/flaviolovatti/apis-trafego-e-resiliencia-exemplos) ([páginas](https://flaviolovatti.github.io/apis-trafego-e-resiliencia-exemplos/)) dá o passo seguinte: aplicações pequenas, mas completas, em Go, em que as técnicas deste caderno trabalham juntas sob carga e falha. Lá aparecem o cache LRU (04) e o W-TinyLFU (05) lado a lado sob uma varredura, a invalidação (06) com evento, TTL e lápides de versão, o cluster de cache (07) com hashing consistente e near cache, e a CDN (08) com revalidação, `stale-while-revalidate` e purga por tag, todos no catálogo com cache em camadas (01).
+
 ## Origem
 
 Os oito exemplos vieram do system-design-learning, na reorganização por tema (antes 05, 46, 69, 09, 76, 77, 78 e 45).

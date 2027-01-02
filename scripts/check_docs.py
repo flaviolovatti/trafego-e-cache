@@ -255,7 +255,7 @@ REPOS = ('polyglot-learning', 'arquitetura-de-aplicacao', 'apis', 'processamento
 TRAIL = 'flaviolovatti.github.io'
 # Projetos práticos: repositórios com docs/ que aplicam os padrões de um caderno, fora da numeração dos cadernos.
 # Um link para eles só precisa chegar a uma página que existe.
-PRACTICE = ('arquitetura-de-aplicacao-exemplos',)
+PRACTICE = ('arquitetura-de-aplicacao-exemplos', 'apis-trafego-e-resiliencia-exemplos')
 
 
 def sibling_bases():
